@@ -58,6 +58,10 @@ pub enum PyXetTaskState {
 #[pymodule(gil_used = false)]
 #[allow(unused_variables)]
 pub fn hf_xet(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
+    rustls_aegis::default_provider().install_default().map_err(|_| {
+        pyo3::exceptions::PyImportError::new_err("hf_xet: a rustls provider was installed before AEGIS")
+    })?;
+
     // ── Configuration ────────────────────────────────────────────────────────
     m.add_class::<config::PyXetConfig>()?;
     m.add_class::<config::PyXetConfigIter>()?;
